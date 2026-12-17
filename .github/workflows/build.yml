@@ -128,6 +128,9 @@ jobs:
           pattern: prebuilds-*
           path: prebuilds
           merge-multiple: true
+      # Artifact downloads reset file permissions to 0644, including the Unix shells.
+      - name: Restore executable permissions on SQLite shells
+        run: chmod 755 prebuilds/*/zero_sqlite3
       - name: Show collected prebuilds
         run: ls -lR prebuilds
       - name: Upgrade npm for OIDC support
