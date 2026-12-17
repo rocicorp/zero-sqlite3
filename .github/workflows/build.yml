@@ -25,7 +25,7 @@ env:
   # instead of prebuildify's package-name default, which would drop the
   # runtime/abi tags that node-gyp-build matches on.
   # Node.js 22-24 can build with GCC 10 (bullseye). No Node.js 20 binaries:
-  # the addon uses V8 APIs that Node.js 20 lacks, and `engines` is 22.x || 24.x.
+  # the addon uses V8 APIs that Node.js 20 lacks.
   NODE_BUILD_CMD_LEGACY: npx --no-install prebuildify --strip --no-napi --name node -t 22.0.0 -t 23.0.0 -t 24.0.0
   # Node.js 25+ requires GCC 11+ for <source_location> header (bookworm)
   NODE_BUILD_CMD_MODERN: npx --no-install prebuildify --strip --no-napi --name node -t 25.0.0 -t 26.0.0
@@ -84,7 +84,7 @@ jobs:
           sudo apt update
           sudo apt install -y gcc-11 g++-11 libreadline-dev libncurses5-dev libicu-dev
           sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-11 100 --slave /usr/bin/g++ g++ /usr/bin/g++-11 --slave /usr/bin/gcov gcov /usr/bin/gcov-11
-      - run: npm install --ignore-scripts
+      - run: npm install --ignore-scripts --engine-strict
       - run: npm run build-debug
       - run: npm test
       - run: npm run build-release
@@ -128,6 +128,9 @@ jobs:
           pattern: prebuilds-*
           path: prebuilds
           merge-multiple: true
+      # Artifact downloads reset file permissions to 0644, including the Unix shells.
+      - name: Restore executable permissions on SQLite shells
+        run: chmod 755 prebuilds/*/zero_sqlite3
       - name: Show collected prebuilds
         run: ls -lR prebuilds
       - name: Upgrade npm for OIDC support
